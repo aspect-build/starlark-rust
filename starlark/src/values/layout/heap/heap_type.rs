@@ -110,6 +110,33 @@ impl OwnedHeap {
     }
 }
 
+/// A heap-allocated [`OwnedHeap`] with a stable address that can outlive a closure.
+///
+/// Unlike [`Heap::temp`], the backing memory is `Box`-allocated, so a [`Heap<'_>`]
+/// tied to this owner's lifetime can be kept alive as long as the `HeapOwner` is
+/// alive — without needing to freeze the heap.
+///
+/// # Safety
+///
+/// The caller must ensure that all [`Value`]s allocated on this heap are dropped
+/// (or no longer accessed) before the `HeapOwner` is dropped.
+pub struct HeapOwner(Box<OwnedHeap>);
+
+impl HeapOwner {
+    /// Create a new owned heap.
+    pub fn new() -> Self {
+        HeapOwner(Box::new(OwnedHeap::new()))
+    }
+
+    /// Returns a [`Heap`] tied to this owner's lifetime.
+    ///
+    /// Values allocated on the returned heap remain valid as long as this
+    /// `HeapOwner` is alive.
+    pub fn heap(&self) -> Heap<'_> {
+        Heap(&self.0, PhantomData)
+    }
+}
+
 /// A heap on which [`Value`]s can be allocated. The values will be annotated with the heap lifetime.
 #[derive(Copy, Clone, Dupe)]
 // `PhantomData` is needed to make the type invariant in `'v` - without that, branding doesn't mean

@@ -344,9 +344,10 @@ impl<'v> Module<'v> {
     }
 
     /// Create a new module environment with no contents that will use the provided heap.
-    // FIXME(JakobDegen): Private for now because this disables GC and it's hard to make it sound in
-    // combination with that. Once GC is fixed, can be made public.
-    pub(crate) fn with_heap(heap: Heap<'v>) -> Self {
+    ///
+    /// GC is disabled on heaps created this way. Prefer [`Heap::temp`] unless you need
+    /// the heap to outlive a closure (e.g. with [`HeapOwner`]).
+    pub fn with_heap(heap: Heap<'v>) -> Self {
         Self {
             heap,
             frozen_heap: FrozenHeap::new(),

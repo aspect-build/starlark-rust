@@ -21,6 +21,7 @@ pub mod any_complex;
 pub mod array;
 pub mod bigint;
 pub mod bool;
+/// Bytes type for Starlark.
 pub mod bytes;
 pub mod dict;
 pub(crate) mod ellipsis;
